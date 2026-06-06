@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0d0d0d"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Caixa"/>
+<title>🍽️ Caixa — Restaurante</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#0d0d0d;color:#f0ede8;font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:100px}
+  :root{--green:#4ade80;--green-dark:#052e16;--red:#f87171;--red-dark:#2d0a0a;--accent:#f59e0b;--accent-dark:#451a03;--card:#1a1a1a;--card2:#222222;--border:#2a2a2a;--gray:#6b7280}
+
+  /* Header */
+  .header{background:#111111;border-bottom:1px solid var(--border);padding:18px 20px 14px;position:sticky;top:0;z-index:10}
+  .header-inner{display:flex;justify-content:space-between;align-items:center}
+  .header-logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .header h1{font-size:18px;font-weight:800;color:#f0ede8;letter-spacing:-0.3px}
+  .header p{font-size:11px;color:var(--gray);margin-top:1px}
+
+  /* Tabs */
+  .tabs{display:flex;background:#111111;border-bottom:1px solid var(--border);padding:0 20px}
+  .tab{padding:12px 18px;font-size:13px;font-weight:600;color:var(--gray);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;transition:all .2s}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* Filtro */
+  .filtro{padding:16px 16px 0;display:flex;align-items:center;gap:10px}
+  .filtro label{font-size:14px;color:var(--gray);font-weight:600}
+  .filtro input{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 16px;color:#f0ede8;font-size:15px;font-family:inherit;flex:1}
+
+  /* Cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+  .card-saldo{grid-column:1/-1}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .card-saldo{background:linear-gradient(135deg,#1c1200,#2d1d00);border:1px solid #3d2800}
+  .card-saldo .card-label{color:rgba(245,158,11,.6)}
+  .card-saldo .card-value{color:var(--accent)}
+  .card-saldo .card-icon{background:rgba(245,158,11,.12)}
+  .card-label{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;font-weight:600}
+  .card-value{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+  .card-icon{float:right;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .green{color:var(--green)}.red{color:var(--red)}
+  .bg-green{background:var(--green-dark)}.bg-red{background:var(--red-dark)}
+
+  /* Chart */
+  .chart-box{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .chart-title{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:14px}
+  .chart-container{position:relative;height:160px}
+
+  /* Lista */
+  .lista{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .lista-header{padding:14px 16px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.6px}
+  .item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .item:last-child{border-bottom:none}
+  .item-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .item-desc{font-size:13px;font-weight:600;color:#f0ede8}
+  .item-sub{font-size:11px;color:var(--gray);margin-top:1px}
+  .item-val{font-size:13px;font-weight:700;margin-left:auto;white-space:nowrap}
+  .btn-del{background:none;border:none;color:#333;cursor:pointer;font-size:16px;padding:4px;flex-shrink:0}
+  .btn-del:active{color:var(--red)}
+  .empty{padding:36px;text-align:center;color:#333;font-size:13px}
+
+  /* FAB */
+  .fab{position:fixed;bottom:60px;right:20px;width:54px;height:54px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:50%;color:#000;font-size:26px;cursor:pointer;box-shadow:0 4px 20px rgba(245,158,11,.35);display:flex;align-items:center;justify-content:center;z-index:20;transition:transform .15s}
+  .fab:active{transform:scale(.93)}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:30;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .overlay.open{opacity:1;pointer-events:all}
+  .modal{background:#161616;border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:20px 20px 36px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 18px}
+  .modal-title{font-size:17px;font-weight:800;margin-bottom:18px;color:#f0ede8}
+  .tipo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .tipo-btn{padding:10px;border-radius:10px;border:2px solid var(--border);background:transparent;color:var(--gray);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+  .tipo-btn.rec.active{border-color:var(--green);background:var(--green-dark);color:var(--green)}
+  .tipo-btn.dep.active{border-color:var(--red);background:var(--red-dark);color:var(--red)}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:11px;color:var(--gray);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+  .field input,.field select{width:100%;background:#0d0d0d;border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#f0ede8;font-size:14px;font-family:inherit;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .field select{appearance:none}
+  .btn-add{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}
+  .btn-add:active{opacity:.88}
+
+  /* Modal detalhes categoria */
+  .overlay-det{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .overlay-det.open{opacity:1;pointer-events:all}
+  .modal-det{background:#161616;border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:20px 20px 40px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:80vh;overflow-y:auto}
+  .overlay-det.open .modal-det{transform:translateY(0)}
+  .det-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .det-titulo{font-size:16px;font-weight:800;color:#f0ede8}
+  .det-total{font-size:13px;font-weight:700;color:var(--red)}
+  .det-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .det-item:last-child{border-bottom:none}
+  .det-desc{flex:1;font-size:13px;font-weight:600;color:#f0ede8}
+  .det-sub{font-size:11px;color:var(--gray);margin-top:2px}
+  .det-val{font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}
+  .det-empty{text-align:center;color:#333;font-size:13px;padding:30px 0}
+  .chart-hint{font-size:10px;color:#444;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-icon">🍽️</div>
+      <div>
+        <h1>Caixa Mensal Vitamina Leite</h1>
+        <p>Controle financeiro do seu negócio</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+  <button class="tab" onclick="showTab('transacoes')">Transações</button>
+</div>
+
+<!-- Dashboard -->
+<div id="tab-dashboard">
+  <div class="filtro">
+    <label>Período:</label>
+    <input type="month" id="filtroMes" onchange="render()"/>
+  </div>
+
+  <div class="cards">
+    <div class="card card-saldo">
+      <div class="card-icon bg-green" id="saldo-icon">💰</div>
+      <div class="card-label">Saldo</div>
+      <div class="card-value" id="card-saldo">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-icon bg-green">📈</div>
+      <div class="card-label">Receitas</div>
+      <div class="card-value green" id="card-rec">R$ 0,00</div>
+    </div>
+    <div class="card">
+      <div class="card-icon bg-red">📉</div>
+      <div class="card-label">Despesas</div>
+      <div class="card-value red" id="card-dep">R$ 0,00</div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Receitas por categoria</div>
+    <div class="chart-container"><canvas id="recChart"></canvas></div>
+    <div id="rec-hint" class="chart-hint" style="display:none">👆 Toque em uma barra para ver os detalhes</div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Despesas por categoria</div>
+    <div class="chart-container"><canvas id="depChart"></canvas></div>
+    <div id="dep-hint" class="chart-hint" style="display:none">👆 Toque em uma barra para ver os gastos detalhados</div>
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">Maria vs Junior — Receitas e Despesas</div>
+    <div style="font-size:10px;color:#6b7280;margin-bottom:12px">Maria: Cartão Maria + Dinheiro &nbsp;|&nbsp; Junior: Cartão Junior + Pix</div>
+    <div class="chart-container" style="height:200px"><canvas id="compChart"></canvas></div>
+    <div id="comp-saldos" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- Transações -->
+<div id="tab-transacoes" style="display:none">
+  <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <label style="font-size:12px;color:var(--gray);font-weight:500;white-space:nowrap">Período:</label>
+      <input type="month" id="filtroMes2" onchange="render()" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:#f0ede8;font-size:13px;font-family:inherit;flex:1"/>
+    </div>
+    <div style="display:flex;gap:8px">
+      <select id="filtroTipo" onchange="renderLista(filtradas())" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#f0ede8;font-size:13px;font-family:inherit">
+        <option value="">Todos os tipos</option>
+        <option value="receita">📈 Receitas</option>
+        <option value="despesa">📉 Despesas</option>
+      </select>
+      <select id="filtroCat" onchange="renderLista(filtradas())" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#f0ede8;font-size:13px;font-family:inherit">
+        <option value="">Todas as categorias</option>
+        <optgroup label="Receitas">
+          <option>Cartão Maria</option>
+          <option>Cartão Junior</option>
+          <option>Dinheiro</option>
+          <option>Pix</option>
+        </optgroup>
+        <optgroup label="Despesas">
+          <option>Despesas Maria</option>
+          <option>Despesas Junior</option>
+          <option>Despesas Caixa</option>
+        </optgroup>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input type="date" id="filtroDataInicio" onchange="renderLista(filtradas())" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#f0ede8;font-size:12px;font-family:inherit"/>
+      <span style="color:var(--gray);font-size:12px;align-self:center">até</span>
+      <input type="date" id="filtroDataFim" onchange="renderLista(filtradas())" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#f0ede8;font-size:12px;font-family:inherit"/>
+    </div>
+    <button onclick="limparFiltros()" style="background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px;color:var(--gray);font-size:12px;font-family:inherit;cursor:pointer">✕ Limpar filtros</button>
+  </div>
+  <div class="lista" style="margin-top:12px">
+    <div class="lista-header" id="lista-header">Transações</div>
+    <div id="lista-items"></div>
+  </div>
+</div>
+
+<!-- Modal confirmar remoção -->
+<div class="overlay-det" id="overlay-rem" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-det" style="max-height:auto">
+    <div class="modal-handle" style="width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 16px"></div>
+    <div style="font-size:16px;font-weight:800;color:#f0ede8;margin-bottom:8px">Remover transação?</div>
+    <div style="font-size:13px;color:var(--gray);margin-bottom:20px">Esta ação não pode ser desfeita.</div>
+    <div style="display:flex;gap:10px">
+      <button onclick="document.getElementById('overlay-rem').classList.remove('open')" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--gray);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">Cancelar</button>
+      <button id="btn-confirmar-rem" style="flex:1;padding:12px;border:none;border-radius:12px;background:var(--red);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">Remover</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalhes categoria -->
+<div class="overlay-det" id="overlay-det" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-det">
+    <div class="modal-handle" style="width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 16px"></div>
+    <div class="det-header">
+      <div class="det-titulo" id="det-titulo">Despesas</div>
+      <div class="det-total" id="det-total"></div>
+    </div>
+    <div id="det-lista"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()">＋</button>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nova transação</div>
+    <div class="tipo-btns">
+      <button class="tipo-btn rec" id="btn-rec" onclick="setTipo('receita')">📈 Receita</button>
+      <button class="tipo-btn dep active" id="btn-dep" onclick="setTipo('despesa')">📉 Despesa</button>
+    </div>
+    <div class="field"><label>Descrição</label><input id="f-desc" type="text" placeholder="Ex: Salário, Mercado..."/></div>
+    <div class="field"><label>Valor (R$)</label><input id="f-val" type="number" inputmode="decimal" placeholder="0,00"/></div>
+    <div class="field"><label>Data</label><input id="f-data" type="date"/></div>
+    <div class="field"><label>Categoria</label>
+      <select id="f-cat">
+        <option value="">Selecione...</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="adicionar()">Adicionar</button>
+  </div>
+</div>
+
+<script>
+const CATS = {
+  receita: ['Cartão Maria','Cartão Junior','Dinheiro','Pix'],
+  despesa: ['Despesas Maria','Despesas Junior','Despesas Caixa']
+};
+const CORES = ['#4ade80','#f87171','#facc15','#60a5fa','#c084fc','#fb923c'];
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+let tipo = 'despesa';
+const DADOS_INICIAIS = [
+  {id:1,tipo:'receita',descricao:'Venda',valor:1500,categoria:'Cartão Maria',data:'2026-05-01'},
+  {id:2,tipo:'receita',descricao:'Venda',valor:800,categoria:'Cartão Junior',data:'2026-05-03'},
+  {id:3,tipo:'receita',descricao:'Venda',valor:400,categoria:'Dinheiro',data:'2026-05-04'},
+  {id:4,tipo:'receita',descricao:'Venda',valor:300,categoria:'Pix',data:'2026-05-05'},
+  {id:5,tipo:'despesa',descricao:'Compra',valor:400,categoria:'Despesas Maria',data:'2026-05-05'},
+  {id:6,tipo:'despesa',descricao:'Compra',valor:300,categoria:'Despesas Junior',data:'2026-05-10'},
+  {id:7,tipo:'despesa',descricao:'Retirada',valor:200,categoria:'Despesas Caixa',data:'2026-05-15'},
+  {id:101,tipo:'despesa',descricao:'Frigorífico',valor:321.11,categoria:'Despesas Caixa',data:'2026-06-05'},
+  {id:102,tipo:'despesa',descricao:'Salario mayla',valor:1650.00,categoria:'Despesas Caixa',data:'2026-06-05'},
+  {id:103,tipo:'despesa',descricao:'Salario julya',valor:1750.00,categoria:'Despesas Caixa',data:'2026-06-05'},
+  {id:104,tipo:'despesa',descricao:'Compras aureo',valor:600.00,categoria:'Despesas Caixa',data:'2026-06-04'},
+  {id:105,tipo:'despesa',descricao:'Jaf',valor:916.59,categoria:'Despesas Caixa',data:'2026-06-03'},
+  {id:106,tipo:'despesa',descricao:'Aluguel',valor:1198.60,categoria:'Despesas Junior',data:'2026-06-03'},
+  {id:107,tipo:'receita',descricao:'Pix',valor:583.00,categoria:'Pix',data:'2026-06-03'},
+  {id:108,tipo:'receita',descricao:'Cartao',valor:680.50,categoria:'Cartão Junior',data:'2026-06-03'},
+  {id:109,tipo:'despesa',descricao:'Caixa',valor:309.00,categoria:'Despesas Caixa',data:'2026-06-03'},
+  {id:110,tipo:'receita',descricao:'Dinheiro',valor:1390.00,categoria:'Dinheiro',data:'2026-06-03'},
+  {id:111,tipo:'despesa',descricao:'Parmasoft',valor:136.00,categoria:'Despesas Junior',data:'2026-06-02'},
+  {id:112,tipo:'despesa',descricao:'Maionese',valor:731.50,categoria:'Despesas Caixa',data:'2026-06-02'},
+  {id:113,tipo:'despesa',descricao:'Atalaia',valor:852.00,categoria:'Despesas Caixa',data:'2026-06-02'},
+  {id:114,tipo:'despesa',descricao:'Pifpaf',valor:299.26,categoria:'Despesas Caixa',data:'2026-06-02'},
+  {id:115,tipo:'receita',descricao:'Pix',valor:566.00,categoria:'Pix',data:'2026-06-02'},
+  {id:116,tipo:'receita',descricao:'Cartao',valor:704.25,categoria:'Cartão Junior',data:'2026-06-02'},
+  {id:117,tipo:'despesa',descricao:'Caixa',valor:344.00,categoria:'Despesas Caixa',data:'2026-06-02'},
+  {id:118,tipo:'receita',descricao:'Dinheiro',valor:1050.00,categoria:'Dinheiro',data:'2026-06-02'},
+  {id:119,tipo:'despesa',descricao:'Feira',valor:100.00,categoria:'Despesas Maria',data:'2026-06-01'},
+  {id:120,tipo:'receita',descricao:'Pix',valor:656.00,categoria:'Pix',data:'2026-06-01'},
+  {id:121,tipo:'receita',descricao:'Dinheiro',valor:900.00,categoria:'Dinheiro',data:'2026-06-01'},
+  {id:122,tipo:'receita',descricao:'Cartao maria',valor:1006.75,categoria:'Cartão Maria',data:'2026-06-01'},
+  {id:123,tipo:'despesa',descricao:'Caixa',valor:536.00,categoria:'Despesas Caixa',data:'2026-06-01'},
+];
+
+// Força atualização se os dados salvos forem mais antigos que esta versão
+const VERSAO = '2';
+if(localStorage.getItem('fin_versao') !== VERSAO){
+  localStorage.setItem('fin_transacoes', JSON.stringify(DADOS_INICIAIS));
+  localStorage.setItem('fin_versao', VERSAO);
+}
+let transacoes = JSON.parse(localStorage.getItem('fin_transacoes'));
+let recChartObj = null, depChartObj = null, compChartObj = null;
+
+function renderCharts(){
+  const list = filtradas();
+
+  // Receitas por categoria — sempre mostra todas as categorias
+  const recCats = CATS.receita;
+  const recMap = {};
+  list.filter(t=>t.tipo==='receita').forEach(t=>{ recMap[t.categoria]=(recMap[t.categoria]||0)+t.valor; });
+  const recValues = recCats.map(c=>recMap[c]||0);
+  const recColors = ['#4ade80','#34d399','#60a5fa','#a78bfa'];
+
+  if(recChartObj){ recChartObj.destroy(); }
+  const ctxR = document.getElementById('recChart').getContext('2d');
+  recChartObj = new Chart(ctxR,{
+    type:'bar',
+    data:{
+      labels: recCats,
+      datasets:[{data:recValues, backgroundColor:recColors, borderRadius:6, barThickness:24}]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}}},
+      scales:{
+        x:{ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#f0ede8',font:{size:11,weight:'600'}},grid:{display:false}}
+      },
+      onClick(e){
+        const pts = recChartObj.getElementsAtEventForMode(e,'nearest',{intersect:true},false);
+        if(!pts.length) return;
+        const cat = recCats[pts[0].index];
+        abrirDetalhesCategoria(cat, 'receita');
+      },
+      onHover(e, els){ ctxR.canvas.style.cursor = els.length ? 'pointer' : 'default'; }
+    }
+  });
+  document.getElementById('rec-hint').style.display = 'block';
+
+  // Despesas por categoria — sempre mostra todas as categorias
+  const depCats = CATS.despesa;
+  const depMap = {};
+  list.filter(t=>t.tipo==='despesa').forEach(t=>{ depMap[t.categoria]=(depMap[t.categoria]||0)+t.valor; });
+  const depValues = depCats.map(c=>depMap[c]||0);
+  const depColors = ['#f87171','#fb923c','#fbbf24'];
+
+  if(depChartObj){ depChartObj.destroy(); }
+  const ctxD = document.getElementById('depChart').getContext('2d');
+  depChartObj = new Chart(ctxD,{
+    type:'bar',
+    data:{
+      labels: depCats,
+      datasets:[{data:depValues, backgroundColor:depColors, borderRadius:6, barThickness:24}]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}}},
+      scales:{
+        x:{ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}},
+        y:{ticks:{color:'#f0ede8',font:{size:11,weight:'600'}},grid:{display:false}}
+      },
+      onClick(e){
+        const pts = depChartObj.getElementsAtEventForMode(e,'nearest',{intersect:true},false);
+        if(!pts.length) return;
+        const cat = depCats[pts[0].index];
+        abrirDetalhesDespesa(cat);
+      },
+      onHover(e, els){ ctxD.canvas.style.cursor = els.length ? 'pointer' : 'default'; }
+    }
+  });
+  // Dica de clique
+  document.getElementById('dep-hint').style.display = 'block';
+
+  // Gráfico comparativo Maria vs Junior
+  // Maria: Cartão Maria + Dinheiro + Pix (receitas) - Despesas Maria
+  // Junior: Cartão Junior (receita) - Despesas Junior
+  const mariaRec = (recMap['Cartão Maria']||0) + (recMap['Dinheiro']||0);
+  const mariaDep = depMap['Despesas Maria']||0;
+  const juniorRec = (recMap['Cartão Junior']||0) + (recMap['Pix']||0);
+  const juniorDep = depMap['Despesas Junior']||0;
+
+  if(compChartObj){ compChartObj.destroy(); }
+  const ctxC = document.getElementById('compChart').getContext('2d');
+  compChartObj = new Chart(ctxC,{
+    type:'bar',
+    data:{
+      labels:['Maria','Junior'],
+      datasets:[
+        {label:'Receitas', data:[mariaRec, juniorRec], backgroundColor:'#4ade80', borderRadius:6, barThickness:36},
+        {label:'Despesas', data:[mariaDep, juniorDep], backgroundColor:'#f87171', borderRadius:6, barThickness:36}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#9ca3af',font:{size:11},boxWidth:10,padding:12}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}
+      },
+      scales:{
+        x:{ticks:{color:'#f0ede8',font:{size:13,weight:'700'}},grid:{display:false}},
+        y:{ticks:{color:'#6b7280',font:{size:11},callback:v=>fmt(v)},grid:{color:'#2a2a2a'}}
+      }
+    }
+  });
+
+  // Mini cards de saldo Maria e Junior
+  const mariaSaldo = mariaRec - mariaDep;
+  const juniorSaldo = juniorRec - juniorDep;
+  document.getElementById('comp-saldos').innerHTML = `
+    <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Saldo Maria</div>
+      <div style="font-size:16px;font-weight:800;color:${mariaSaldo>=0?'#4ade80':'#f87171'}">${fmt(mariaSaldo)}</div>
+      <div style="font-size:10px;color:#6b7280;margin-top:4px">Rec: ${fmt(mariaRec)} · Dep: ${fmt(mariaDep)}</div>
+    </div>
+    <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;text-align:center">
+      <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Saldo Junior</div>
+      <div style="font-size:16px;font-weight:800;color:${juniorSaldo>=0?'#4ade80':'#f87171'}">${fmt(juniorSaldo)}</div>
+      <div style="font-size:10px;color:#6b7280;margin-top:4px">Rec: ${fmt(juniorRec)} · Dep: ${fmt(juniorDep)}</div>
+    </div>
+  `;
+}
+
+function save(){ localStorage.setItem('fin_transacoes', JSON.stringify(transacoes)); }
+
+function mesAtual(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+
+function getMes(){
+  return document.getElementById('filtroMes').value || mesAtual();
+}
+
+function fmt(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+function filtradas(){
+  const m = getMes();
+  return transacoes.filter(t => t.data.startsWith(m));
+}
+
+function render(){
+  // Sync filtro
+  const m = getMes();
+  document.getElementById('filtroMes').value = m;
+  document.getElementById('filtroMes2').value = m;
+
+  const list = filtradas();
+  const rec = list.filter(t=>t.tipo==='receita').reduce((s,t)=>s+t.valor,0);
+  const dep = list.filter(t=>t.tipo==='despesa').reduce((s,t)=>s+t.valor,0);
+  const sal = rec - dep;
+
+  document.getElementById('card-saldo').textContent = fmt(sal);
+  document.getElementById('card-saldo').className = 'card-value '+(sal>=0?'green':'red');
+  document.getElementById('card-rec').textContent = fmt(rec);
+  document.getElementById('card-dep').textContent = fmt(dep);
+
+  renderCharts(); renderLista(list);
+}
+
+function renderLista(list){
+  const filtroTipo = document.getElementById('filtroTipo')?.value || '';
+  const filtroCat  = document.getElementById('filtroCat')?.value  || '';
+  const dataInicio = document.getElementById('filtroDataInicio')?.value || '';
+  const dataFim    = document.getElementById('filtroDataFim')?.value    || '';
+
+  let filtered = [...list];
+  if(filtroTipo) filtered = filtered.filter(t=>t.tipo===filtroTipo);
+  if(filtroCat)  filtered = filtered.filter(t=>t.categoria===filtroCat);
+  if(dataInicio) filtered = filtered.filter(t=>t.data>=dataInicio);
+  if(dataFim)    filtered = filtered.filter(t=>t.data<=dataFim);
+
+  const sorted = [...filtered].sort((a,b)=>b.data.localeCompare(a.data));
+  document.getElementById('lista-header').textContent = `Transações — ${sorted.length} registros`;
+  const el = document.getElementById('lista-items');
+  if(!sorted.length){ el.innerHTML='<div class="empty">Nenhuma transação encontrada</div>'; return; }
+  el.innerHTML = sorted.map(t=>`
+    <div class="item">
+      <div class="item-icon ${t.tipo==='receita'?'bg-green':'bg-red'}">${t.tipo==='receita'?'📈':'📉'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="item-desc">${t.descricao}</div>
+        <div class="item-sub">${t.categoria} · ${new Date(t.data+'T12:00:00').toLocaleDateString('pt-BR')}</div>
+      </div>
+      <div class="item-val ${t.tipo==='receita'?'green':'red'}">${t.tipo==='receita'?'+':'-'}${fmt(t.valor)}</div>
+      <button class="btn-del" onclick="remover(${t.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function limparFiltros(){
+  document.getElementById('filtroTipo').value = '';
+  document.getElementById('filtroCat').value  = '';
+  document.getElementById('filtroDataInicio').value = '';
+  document.getElementById('filtroDataFim').value    = '';
+  renderLista(filtradas());
+}
+
+let removerId = null;
+function remover(id){
+  removerId = id;
+  document.getElementById('overlay-rem').classList.add('open');
+}
+document.getElementById('btn-confirmar-rem').addEventListener('click', ()=>{
+  transacoes = transacoes.filter(t=>t.id!==removerId);
+  save(); render();
+  document.getElementById('overlay-rem').classList.remove('open');
+});
+
+function showTab(tab){
+  document.getElementById('tab-dashboard').style.display = tab==='dashboard'?'':'none';
+  document.getElementById('tab-transacoes').style.display = tab==='transacoes'?'':'none';
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',(tab==='dashboard'&&i===0)||(tab==='transacoes'&&i===1));
+  });
+}
+
+function openModal(){
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('f-data').value = today;
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-val').value='';
+  setTipo('despesa');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModalOutside(e){ if(e.target===document.getElementById('overlay')) document.getElementById('overlay').classList.remove('open'); }
+
+function setTipo(t){
+  tipo = t;
+  document.getElementById('btn-rec').classList.toggle('active', t==='receita');
+  document.getElementById('btn-dep').classList.toggle('active', t==='despesa');
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = '<option value="">Selecione...</option>' + CATS[t].map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function adicionar(){
+  const desc = document.getElementById('f-desc').value.trim();
+  const val = parseFloat(document.getElementById('f-val').value);
+  const data = document.getElementById('f-data').value;
+  const cat = document.getElementById('f-cat').value;
+  if(!desc||!val||!data||!cat){ alert('Preencha todos os campos'); return; }
+  transacoes.push({id:Date.now(),tipo,descricao:desc,valor:val,categoria:cat,data});
+  save();
+  document.getElementById('overlay').classList.remove('open');
+  // Atualiza filtro para o mês da nova transação
+  document.getElementById('filtroMes').value = data.slice(0,7);
+  document.getElementById('filtroMes2').value = data.slice(0,7);
+  render();
+}
+
+function abrirDetalhesCategoria(cat, tipo){
+  const list = filtradas().filter(t => t.tipo===tipo && t.categoria===cat);
+  const total = list.reduce((s,t)=>s+t.valor,0);
+  const isRec = tipo==='receita';
+  document.getElementById('det-titulo').textContent = cat;
+  document.getElementById('det-total').style.color = isRec ? 'var(--green)' : 'var(--red)';
+  document.getElementById('det-total').textContent = 'Total: ' + fmt(total);
+  const sorted = [...list].sort((a,b)=>b.data.localeCompare(a.data));
+  const el = document.getElementById('det-lista');
+  if(!sorted.length){
+    el.innerHTML = '<div class="det-empty">Nenhuma transação nesta categoria no período</div>';
+  } else {
+    el.innerHTML = sorted.map(t=>`
+      <div class="det-item">
+        <div style="flex:1">
+          <div class="det-desc">${t.descricao}</div>
+          <div class="det-sub">${new Date(t.data+'T12:00:00').toLocaleDateString('pt-BR')}</div>
+        </div>
+        <div class="det-val" style="color:${isRec?'var(--green)':'var(--red)'}">${isRec?'+':'-'}${fmt(t.valor)}</div>
+      </div>`).join('');
+  }
+  document.getElementById('overlay-det').classList.add('open');
+}
+
+function abrirDetalhesDespesa(cat){ abrirDetalhesCategoria(cat,'despesa'); }
+
+// Init
+document.getElementById('filtroMes').value = mesAtual();
+document.getElementById('filtroMes2').value = mesAtual();
+setTipo('despesa');
+render();
+
+// Sync filtros entre abas
+document.getElementById('filtroMes').addEventListener('change', e=>{
+  document.getElementById('filtroMes2').value = e.target.value; render();
+});
+document.getElementById('filtroMes2').addEventListener('change', e=>{
+  document.getElementById('filtroMes').value = e.target.value; render();
+});
+</script>
+</body>
+</html>
